@@ -152,3 +152,15 @@ test("el resumen numérico informa k, amplitud y decimales de sus clases", () =>
   assert.equal(distribucion.rango, 22);
   assert.equal(distribucion.decimales, 0);
 });
+
+test("en la encuesta real, la carrera se grafica como opción única con las 4 carreras", () => {
+  const ruta = new URL("../datos/Uso académico de IA en EcoCampus y Lourdes — ITI-624.csv", import.meta.url);
+  const { columnas, filas } = G.csv.leerCSV(readFileSync(ruta, "utf8"));
+  const columna = columnas.find((c) => c.startsWith("¿Qué carrera"));
+  const valores = filas.map((fila) => fila[columna]);
+  const descripcion = describirPregunta(valores);
+  assert.equal(descripcion.tipo, TIPOS.CATEGORICA);
+  const { frecuencias, personas } = resumir(valores, descripcion);
+  assert.equal(frecuencias.length, 4);
+  assert.equal(personas, 54);
+});

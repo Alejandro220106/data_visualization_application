@@ -52,6 +52,15 @@ Al publicar una nueva versión, cambia el sufijo `?v=20261202` de los archivos e
 - `Uso académico de IA en EcoCampus y Lourdes — ITI-624.csv`: encuesta inicial (54 respuestas).
 - `Evaluación de la herramienta graficadora — ITI-624.csv`: evaluación de la herramienta (50 respuestas).
 
+La pregunta de la carrera era de respuesta abierta y cada persona la escribió a su manera (por ejemplo, «ITI», «Iti» o «Ingeniería en tecnologías de la información»). Para poder graficarla, sus respuestas se unificaron en las cuatro carreras, sin cambiar ninguna otra celda:
+
+| Carrera | Respuestas originales que agrupa | Personas |
+|---|---|---|
+| Ingeniería en Tecnologías de la Información (ITI) | «ITI», «Iti» y las variantes de «Ingeniería en tecnologías de (la) información» | 20 |
+| Ingeniería del Software (ISW) | «ISW» y las variantes de «Ingeniería del / de / en software» | 12 |
+| Ingeniería en Gestión Ambiental (IGA) | «IGA», «IGA, llevo 3 cursos» y las variantes de «Ingeniería en gestión ambiental» | 12 |
+| Inglés como Lengua Extranjera (ILE) | «ILE» y las variantes de «Inglés como lengua extranjera» | 10 |
+
 La descarga de Google Forms separa las casillas con «;» y numera la escala de acuerdo («4 De acuerdo»); la app reconoce ambos formatos y también el de la hoja de cálculo. «No pude evaluarlo» se excluye igual que «No aplica».
 
 Las 40 respuestas sintéticas que usan las pruebas están en `tests/datos/`.
