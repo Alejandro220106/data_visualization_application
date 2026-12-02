@@ -22,6 +22,8 @@
     seccionGrafico: document.getElementById("seccion-grafico"),
     seccionLectura: document.getElementById("seccion-lectura"),
     pregunta: document.getElementById("pregunta"),
+    campoAfirmacion: document.getElementById("campo-afirmacion"),
+    afirmacion: document.getElementById("afirmacion"),
     tipoPregunta: document.getElementById("tipo-pregunta"),
     tipoGrafico: document.getElementById("tipo-grafico"),
     ayudaGrafico: document.getElementById("ayuda-grafico"),
@@ -57,6 +59,12 @@
     columnaGrupo: null,
     grupos: [],
     preguntas: [],
+    // Entradas de la lista: preguntas sueltas y cuadrículas (varias columnas de una misma pregunta).
+    entradas: [],
+    entrada: 0,
+    // En una cuadrícula: "" = todas las afirmaciones juntas; si no, la columna de una afirmación.
+    afirmacion: "",
+    // Columna que se grafica (null cuando se ven todas las afirmaciones de una cuadrícula).
     pregunta: null,
     grupo: "",
     comparar: false,
@@ -179,6 +187,12 @@
 
     estado.datos = { columnas, filas };
     estado.preguntas = graficables;
+    const descripciones = new Map(graficables.map((p) => [p.columna, p.descripcion]));
+    estado.entradas = E.agruparCuadriculas(graficables.map((p) => p.columna)).map((entrada) =>
+      entrada.afirmaciones
+        ? { ...entrada, afirmaciones: entrada.afirmaciones.map((a) => ({ ...a, descripcion: descripciones.get(a.columna) })) }
+        : entrada,
+    );
     estado.columnaGrupo = E.detectarColumnaGrupo(columnas);
     estado.grupos = E.gruposDisponibles(filas, estado.columnaGrupo);
     estado.grupo = "";
@@ -190,8 +204,10 @@
       : `Fuente: elaboración propia con datos de la encuesta del proyecto (archivo «${nombre}», ${anio}).`;
     // Se empieza por la primera pregunta del formulario (la marca temporal queda disponible
     // como serie cronológica, pero no es la primera).
-    const primera = graficables.find((p) => p.descripcion.tipo !== TIPOS.CRONOLOGICA);
-    estado.pregunta = (primera ?? graficables[0]).columna;
+    const primera = estado.entradas.findIndex(
+      (entrada) => entrada.afirmaciones || descripciones.get(entrada.columna).tipo !== TIPOS.CRONOLOGICA,
+    );
+    elegirEntrada(Math.max(0, primera));
 
     const mensajes = [...avisos];
     const identificadores = G.privacidad.columnasIdentificadoras(columnas);
@@ -210,16 +226,49 @@
     render();
   }
 
-  function prepararControles() {
+  /** Entrada elegida en la lista: una pregunta suelta o una cuadrícula. */
+  function entradaActual() {
+    return estado.entradas[estado.entrada];
+  }
+
+  /** Elige una entrada de la lista; en una cuadrícula empieza mostrando todas sus afirmaciones. */
+  function elegirEntrada(indice) {
+    estado.entrada = indice;
+    estado.afirmacion = "";
+    const entrada = entradaActual();
+    estado.pregunta = entrada.afirmaciones ? null : entrada.columna;
+  }
+
+  /** Muestra el selector de afirmación solo en las cuadrículas. */
+  function prepararAfirmaciones() {
+    const { afirmaciones } = entradaActual();
+    el.campoAfirmacion.hidden = !afirmaciones;
+    if (!afirmaciones) return;
+    const todas = crear("option", `Todas las afirmaciones (${afirmaciones.length})`);
+    todas.value = "";
     ponerOpciones(
-      el.pregunta,
-      ...estado.preguntas.map(({ columna }) => {
-        const opcion = crear("option", columna);
+      el.afirmacion,
+      todas,
+      ...afirmaciones.map(({ columna, afirmacion }) => {
+        const opcion = crear("option", afirmacion);
         opcion.value = columna;
         return opcion;
       }),
     );
-    el.pregunta.value = estado.pregunta;
+    el.afirmacion.value = estado.afirmacion;
+  }
+
+  function prepararControles() {
+    ponerOpciones(
+      el.pregunta,
+      ...estado.entradas.map(({ enunciado }, i) => {
+        const opcion = crear("option", enunciado);
+        opcion.value = String(i);
+        return opcion;
+      }),
+    );
+    el.pregunta.value = String(estado.entrada);
+    prepararAfirmaciones();
 
     const hayRecinto = Boolean(estado.columnaGrupo) && estado.grupos.length > 0;
     el.campoRecinto.hidden = !hayRecinto;
@@ -398,14 +447,14 @@
   }
 
   /** Tipo de gráfico que se dibuja para las categorías actuales. */
-  function elegirGrafico(tipo, categorias, anchoDisponible) {
+  function elegirGrafico(tipo, categorias, anchoDisponible, comparar = estado.comparar) {
     const evaluacion = G.grafico.evaluarGraficos({
       tipo,
       categorias,
-      comparar: estado.comparar,
+      comparar,
       grupos: estado.grupos.length,
     });
-    const sugerido = G.grafico.graficoSugerido(tipo, categorias, anchoDisponible, estado.comparar);
+    const sugerido = G.grafico.graficoSugerido(tipo, categorias, anchoDisponible, comparar);
     const mostrado = G.grafico.resolverGrafico(estado.tipoGrafico, evaluacion, sugerido);
     actualizarSelectorGrafico(evaluacion, sugerido, mostrado);
     return mostrado;
@@ -539,7 +588,7 @@
     if (G.grafico.tieneDibujoPropio(contexto.tipoGrafico)) {
       G.grafico.dibujarGrafico(el.lienzo, { ...contexto, alto: altura });
     } else {
-      const configuracion = estado.comparar
+      const configuracion = contexto.comparacion
         ? G.grafico.configurarComparacion(contexto)
         : G.grafico.configurarGrafico(contexto);
       // En pantalla no va el subtítulo («n = … respuestas válidas…»): ese dato ya está en la tarjeta
@@ -556,6 +605,10 @@
 
   function render() {
     if (!estado.datos) return;
+    if (estado.pregunta === null) {
+      renderCuadricula();
+      return;
+    }
     const { filas } = estado.datos;
     const { columna, descripcion } = estado.preguntas.find((p) => p.columna === estado.pregunta);
     const { tipo } = descripcion;
@@ -620,7 +673,10 @@
       nota: `Nota: ${G.grafico.notaDelGrafico(tipoGrafico, { tipo, comparar: estado.comparar })}`,
     };
     dibujarEnPantalla(contexto, alturaEnPantalla(altura), escala);
-    estado.ultimo = { contexto, comparar: estado.comparar, pie };
+    // En una cuadrícula, el archivo lleva el nombre de la afirmación: el enunciado es igual en todas.
+    const afirmacion = entradaActual().afirmaciones?.find((a) => a.columna === columna)?.afirmacion;
+    const archivo = G.descarga.nombreArchivo(afirmacion ?? columna, { grupo: estado.grupo || null, comparar: estado.comparar });
+    estado.ultimo = { contexto, pie, archivo };
     el.resumenTabla.textContent =
       tipo === TIPOS.NUMERICA && !estado.comparar ? "Ver distribución de frecuencias por clases" : "Ver tabla de frecuencias";
     const nombreGrafico = G.grafico.NOMBRES_GRAFICO[tipoGrafico];
@@ -631,13 +687,118 @@
     el.tabla.replaceChildren(tabla);
   }
 
+  /** Tabla de una cuadrícula: una fila por afirmación y una columna por respuesta. */
+  function tablaCuadricula(enunciado, cuadricula) {
+    const tabla = crear("table");
+    tabla.append(crear("caption", `Porcentaje dentro de cada afirmación para «${enunciado}»`));
+    const excluidas = (r) => r.omitidas + r.noAplica + r.invalidas;
+    const conExcluidas = cuadricula.afirmaciones.some((a) => excluidas(a.resumen) > 0);
+    const encabezado = crear("tr");
+    encabezado.append(crear("th", "Afirmación"));
+    for (const categoria of cuadricula.categorias) encabezado.append(crear("th", categoria, "numero"));
+    encabezado.append(crear("th", "Respuestas válidas", "numero"));
+    if (conExcluidas) encabezado.append(crear("th", "Sin respuesta o «No aplica» (excluidas)", "numero"));
+    const cuerpo = crear("tbody");
+    for (const { afirmacion, resumen } of cuadricula.afirmaciones) {
+      const fila = crear("tr");
+      fila.append(crear("td", afirmacion));
+      for (const f of resumen.frecuencias) fila.append(celdaNumero(`${E.formatearPorcentaje(f.porcentaje)} (${f.cantidad})`));
+      fila.append(celdaNumero(String(resumen.personas)));
+      if (conExcluidas) fila.append(celdaNumero(String(excluidas(resumen))));
+      cuerpo.append(fila);
+    }
+    const cabeza = crear("thead");
+    cabeza.append(encabezado);
+    tabla.append(cabeza, cuerpo);
+    return tabla;
+  }
+
+  /**
+   * Todas las afirmaciones de una cuadrícula en un solo gráfico de barras agrupadas: cada
+   * afirmación es una categoría y cada respuesta, una serie, en porcentaje dentro de cada afirmación.
+   */
+  function renderCuadricula() {
+    const { filas } = estado.datos;
+    const { enunciado, afirmaciones } = entradaActual();
+
+    const etiqueta = crear("span", "Cuadrícula", "etiqueta");
+    etiqueta.title = `En el formulario es una sola pregunta con ${afirmaciones.length} afirmaciones que se responden con la misma escala.`;
+    const primera = afirmaciones[0];
+    el.tipoPregunta.replaceChildren(
+      crear("span", "Tipo de pregunta: ", "oculto-visual"),
+      etiqueta,
+      crear("span", serieEstadistica(primera.descripcion.tipo, primera.descripcion, primera.columna), "etiqueta etiqueta--serie"),
+    );
+    // Comparar recintos con todas las afirmaciones a la vez daría demasiadas barras: se hace por afirmación.
+    estado.comparar = false;
+    el.comparar.checked = false;
+    el.comparar.disabled = true;
+    el.campoComparar.title = "Para comparar recintos, elige una afirmación.";
+    el.recinto.disabled = false;
+    for (const radio of el.modos) {
+      radio.disabled = true;
+      radio.checked = radio.value === MODOS.PORCENTAJE;
+    }
+
+    // Las respuestas siguen el orden general para que filtrar no las reordene.
+    const general = E.resumirCuadricula(filas, afirmaciones);
+    const cuadricula = estado.grupo
+      ? E.resumirCuadricula(E.filtrarPorGrupo(filas, estado.columnaGrupo, estado.grupo), afirmaciones, general.categorias)
+      : general;
+    const personas = cuadricula.afirmaciones.map((a) => a.resumen.personas);
+    const [menor, mayor] = [Math.min(...personas), Math.max(...personas)];
+    const n = menor === mayor ? E.formatearNumero(menor) : `${E.formatearNumero(menor)} a ${E.formatearNumero(mayor)}`;
+    const alcance = estado.grupo ? `Recinto: ${estado.grupo}` : "Todos los recintos";
+    const comparacion = {
+      ...E.cuadriculaComoComparacion(cuadricula),
+      subtitulo: `Porcentaje dentro de cada afirmación · n = ${n} respuestas válidas · ${alcance}`,
+    };
+
+    const anchoDisponible = el.contenedorLienzo.clientWidth || window.innerWidth;
+    const escala = escalaTexto(anchoDisponible);
+    // Las afirmaciones no tienen un orden entre sí: se evalúan como categorías sin orden.
+    const tipoGrafico = elegirGrafico(TIPOS.CATEGORICA, comparacion.categorias, anchoDisponible, true);
+    const contexto = {
+      pregunta: enunciado,
+      tipo: TIPOS.CATEGORICA,
+      modo: MODOS.PORCENTAJE,
+      grupo: estado.grupo || null,
+      anchoDisponible: Math.round(anchoDisponible / escala),
+      comparacion,
+      tipoGrafico,
+    };
+    const altura = G.grafico.alturaSugerida(tipoGrafico, comparacion.categorias.length, comparacion.grupos.length, anchoDisponible);
+
+    // Sin medidas de posición (cada afirmación tiene las suyas): solo cuántas respuestas hubo.
+    const total = cuadricula.afirmaciones[0].resumen.total;
+    el.medidas.replaceChildren(
+      tarjetaMedida("Respuestas válidas", n, `${menor === mayor ? "en cada afirmación" : "según la afirmación"}, de ${E.formatearNumero(total)} participantes`),
+    );
+    el.bloqueMedidas.hidden = false;
+
+    dibujarEnPantalla(contexto, alturaEnPantalla(altura), escala);
+    estado.ultimo = {
+      contexto,
+      pie: { fuente: estado.fuente, nota: `Nota: ${G.grafico.notaCuadricula(tipoGrafico)}` },
+      archivo: G.descarga.nombreArchivo(enunciado, { grupo: estado.grupo || null }),
+    };
+    el.resumenTabla.textContent = "Ver tabla de frecuencias";
+    const nombreGrafico = G.grafico.NOMBRES_GRAFICO[tipoGrafico];
+    el.lienzo.setAttribute(
+      "aria-label",
+      `Gráfico (${nombreGrafico.toLowerCase()}): ${enunciado}. Muestra ${afirmaciones.length} afirmaciones; el porcentaje se calcula dentro de cada una. La tabla de frecuencias está debajo.`,
+    );
+    el.tabla.replaceChildren(tablaCuadricula(enunciado, cuadricula));
+  }
+
   /**
    * Vuelve a dibujar el gráfico actual fuera de la vista, con el tema claro y a ancho fijo,
    * y lo descarga con su pie de figura: la imagen queda igual en cualquier pantalla.
    */
   async function descargar() {
     if (!estado.ultimo) return;
-    const { contexto, comparar, pie } = estado.ultimo;
+    const { contexto, pie, archivo } = estado.ultimo;
+    const comparar = Boolean(contexto.comparacion);
     const claro = { ...contexto, tema: G.tema.TEMAS.claro, anchoDisponible: ANCHO_EXPORTACION };
     const categorias = comparar ? contexto.comparacion.categorias.length : contexto.resumen.frecuencias.length;
     const grupos = comparar ? contexto.comparacion.grupos.length : 1;
@@ -660,8 +821,7 @@
         configuracion.options.devicePixelRatio = DENSIDAD_EXPORTACION;
         temporal = new Chart(lienzo, configuracion);
       }
-      const nombre = G.descarga.nombreArchivo(estado.pregunta, { grupo: estado.grupo || null, comparar });
-      await G.descarga.descargarLienzo(lienzo, nombre, pie);
+      await G.descarga.descargarLienzo(lienzo, archivo, pie);
       confirmarDescarga();
     } catch (error) {
       mostrarAvisos([error.message], true);
@@ -701,7 +861,13 @@
   el.archivo.addEventListener("change", () => leerArchivo(el.archivo.files[0]));
   el.cargarEjemplo.addEventListener("click", cargarEjemplo);
   el.pregunta.addEventListener("change", () => {
-    estado.pregunta = el.pregunta.value;
+    elegirEntrada(Number(el.pregunta.value));
+    prepararAfirmaciones();
+    render();
+  });
+  el.afirmacion.addEventListener("change", () => {
+    estado.afirmacion = el.afirmacion.value;
+    estado.pregunta = estado.afirmacion || null;
     render();
   });
   el.tipoGrafico.addEventListener("change", () => {

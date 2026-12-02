@@ -123,6 +123,15 @@
     return REGISTRO.get(completo.tipoGrafico).configurarComparacion(completo);
   }
 
+  /** «Nota» del gráfico de una cuadrícula: todas sus afirmaciones juntas. */
+  function notaCuadricula(tipoGrafico) {
+    if (tipoGrafico === "arana") {
+      return "Se usó un gráfico de araña para ver juntas las afirmaciones de la pregunta: cada eje es una afirmación y cada polígono, una respuesta.";
+    }
+    const orientacion = tipoGrafico === "barras-verticales" ? "verticales" : "horizontales";
+    return `Se usaron barras ${orientacion} agrupadas para comparar las afirmaciones de la pregunta: cada color es una respuesta, en porcentaje dentro de cada afirmación.`;
+  }
+
   /** Altura del lienzo según el tipo de gráfico y la cantidad de categorías. */
   function alturaSugerida(tipoGrafico, cantidadCategorias, grupos = 1, anchoDisponible = 1024) {
     return REGISTRO.get(tipoGrafico)?.altura?.({ cantidadCategorias, grupos, anchoDisponible }) ?? 420;
@@ -190,16 +199,18 @@
   }
 
   function subtituloComparacion(comparacion) {
+    // Una cuadrícula trae su propio subtítulo (sus series son niveles, no recintos).
+    if (comparacion.subtitulo) return comparacion.subtitulo;
     const tamanos = comparacion.grupos
       .map((g) => `${g.nombre}: n = ${formatearNumero(g.resumen.personas)}`)
       .join(" · ");
     return `Porcentaje dentro de cada recinto · ${tamanos}`;
   }
 
-  /** Una serie por recinto, en porcentaje dentro de cada recinto, con su color. */
+  /** Una serie por recinto (o por nivel, en una cuadrícula), en porcentaje dentro de cada grupo, con su color. */
   function seriesComparacion(comparacion, tema) {
     return comparacion.grupos.map((grupo, i) => ({
-      label: `${grupo.nombre} (n = ${formatearNumero(grupo.resumen.personas)})`,
+      label: grupo.etiqueta ?? `${grupo.nombre} (n = ${formatearNumero(grupo.resumen.personas)})`,
       data: grupo.resumen.frecuencias.map((f) => Number(f.porcentaje.toFixed(1))),
       detalles: grupo.resumen.frecuencias.map((f) => detallePersonas(f, `${grupo.nombre}: `)),
       etiquetas: grupo.resumen.frecuencias.map((f) => formatearPorcentaje(f.porcentaje)),
@@ -708,6 +719,7 @@
     evaluarGraficos,
     resolverGrafico,
     notaDelGrafico,
+    notaCuadricula,
     comoLeerGrafico,
     colorTextoSobre,
     configurarGrafico,

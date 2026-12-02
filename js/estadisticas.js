@@ -214,6 +214,100 @@
     return { categorias, grupos, sinGrupo: filas.length - conGrupo.length };
   }
 
+  // Google Forms exporta cada fila de una pregunta de cuadrícula como «Enunciado [afirmación]».
+  const PATRON_CUADRICULA = /^(.+?)\s*\[([^\]]+)\]\s*$/;
+
+  /**
+   * Junta en una sola entrada las columnas que son filas de una misma pregunta de cuadrícula,
+   * para que la lista muestre la pregunta como en el formulario. Conserva el orden de las columnas.
+   * Devuelve { enunciado, columna } para una pregunta suelta y
+   * { enunciado, afirmaciones: [{ columna, afirmacion }] } para una cuadrícula.
+   */
+  function agruparCuadriculas(columnas) {
+    const porEnunciado = new Map();
+    for (const columna of columnas) {
+      const partes = PATRON_CUADRICULA.exec(columna);
+      if (!partes) continue;
+      if (!porEnunciado.has(partes[1])) porEnunciado.set(partes[1], []);
+      porEnunciado.get(partes[1]).push({ columna, afirmacion: partes[2].trim() });
+    }
+    const entradas = [];
+    for (const columna of columnas) {
+      const partes = PATRON_CUADRICULA.exec(columna);
+      const afirmaciones = partes ? porEnunciado.get(partes[1]) : null;
+      // Una sola columna con corchetes no es una cuadrícula: queda como pregunta suelta.
+      if (!afirmaciones || afirmaciones.length < 2) {
+        entradas.push({ enunciado: columna, columna });
+      } else if (afirmaciones[0].columna === columna) {
+        entradas.push({ enunciado: partes[1], afirmaciones });
+      }
+    }
+    return entradas;
+  }
+
+  /**
+   * Resume todas las afirmaciones de una cuadrícula con las mismas categorías y en el mismo orden.
+   * Cada afirmación lleva su «descripcion» (calculada con todos los datos). Los porcentajes se
+   * calculan dentro de cada afirmación, sobre sus respuestas válidas. Con «categoriasFijas» se
+   * conserva el orden general aunque se filtre por recinto.
+   */
+  function resumirCuadricula(filas, afirmaciones, categoriasFijas = null) {
+    const ordenes = afirmaciones.map((a) => (a.descripcion.tipo === TIPOS.ESCALA ? a.descripcion.orden : null));
+    if (ordenes.every((orden) => orden && orden.length === ordenes[0].length)) {
+      // Todas usan la misma escala: los niveles se alinean por posición. Cada afirmación se cuenta con
+      // su propia escala, porque el texto de un nivel sin respuestas puede venir sin su número
+      // («Totalmente de acuerdo» frente a «5 Totalmente de acuerdo»).
+      const categorias =
+        categoriasFijas ??
+        ordenes[0].map((_, j) => ordenes.map((orden) => orden[j]).find((nivel) => /^\d/.test(nivel)) ?? ordenes[0][j]);
+      return {
+        categorias,
+        afirmaciones: afirmaciones.map(({ columna, afirmacion, descripcion }) => {
+          const resumen = resumir(filas.map((fila) => fila[columna]), descripcion);
+          resumen.frecuencias = resumen.frecuencias.map((f, j) => ({ ...f, categoria: categorias[j] }));
+          return { columna, afirmacion, resumen };
+        }),
+      };
+    }
+    // Sin escala común, las respuestas van de la más a la menos frecuente en toda la cuadrícula.
+    let categorias = categoriasFijas;
+    if (!categorias) {
+      const conteo = new Map();
+      for (const { columna, descripcion } of afirmaciones) {
+        for (const f of resumir(filas.map((fila) => fila[columna]), descripcion).frecuencias) {
+          conteo.set(f.categoria, (conteo.get(f.categoria) ?? 0) + f.cantidad);
+        }
+      }
+      categorias = [...conteo.keys()].sort((a, b) => conteo.get(b) - conteo.get(a) || ORDENAR_TEXTO.compare(a, b));
+    }
+    return {
+      categorias,
+      afirmaciones: afirmaciones.map(({ columna, afirmacion, descripcion }) => ({
+        columna,
+        afirmacion,
+        resumen: resumir(filas.map((fila) => fila[columna]), descripcion, categorias),
+      })),
+    };
+  }
+
+  /**
+   * Da a la cuadrícula la forma de una comparación para dibujarla con barras agrupadas:
+   * cada afirmación es una categoría del eje y cada respuesta (nivel) es una serie.
+   */
+  function cuadriculaComoComparacion(cuadricula) {
+    return {
+      categorias: cuadricula.afirmaciones.map((a) => a.afirmacion),
+      grupos: cuadricula.categorias.map((nivel, j) => ({
+        nombre: nivel,
+        etiqueta: nivel,
+        resumen: {
+          frecuencias: cuadricula.afirmaciones.map((a) => ({ ...a.resumen.frecuencias[j], categoria: a.afirmacion })),
+        },
+      })),
+      sinGrupo: 0,
+    };
+  }
+
   /** Porcentaje con una cifra decimal y coma decimal. */
   function formatearPorcentaje(valor) {
     return `${valor.toLocaleString("es-CR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} %`;
@@ -230,6 +324,9 @@
     describirPregunta,
     resumir,
     compararGrupos,
+    agruparCuadriculas,
+    resumirCuadricula,
+    cuadriculaComoComparacion,
     calcularModa,
     medidasNumericas,
     formatearPorcentaje,

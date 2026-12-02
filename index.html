@@ -86,6 +86,11 @@
             <select id="pregunta"><button type="button" class="select__boton"><selectedcontent></selectedcontent></button></select>
             <p class="etiquetas" id="tipo-pregunta"></p>
           </div>
+          <!-- Solo en preguntas de cuadrícula: todas las afirmaciones juntas o una sola. -->
+          <div class="campo campo--ancho" id="campo-afirmacion" hidden>
+            <label for="afirmacion">Afirmación</label>
+            <select id="afirmacion"><button type="button" class="select__boton"><selectedcontent></selectedcontent></button></select>
+          </div>
           <div class="campo" id="campo-grafico">
             <label for="tipo-grafico">Tipo de gráfico</label>
             <select id="tipo-grafico" aria-describedby="ayuda-grafico"><button type="button" class="select__boton"><selectedcontent></selectedcontent></button></select>

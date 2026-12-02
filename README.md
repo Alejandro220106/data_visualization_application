@@ -13,6 +13,7 @@ Está construida con **HTML, CSS y JavaScript** y usa **Chart.js** como componen
 - **Filtra por recinto** y **compara EcoCampus y Lourdes** (barras agrupadas, líneas o araña), con porcentajes calculados dentro de cada recinto.
 - Cada gráfico identifica la variable (título), las categorías (eje), la unidad de medida (título del eje) y el número de respuestas válidas (*n* en el subtítulo del PNG; en pantalla está en la tarjeta «Respuestas válidas»).
 - Identifica las preguntas de **selección múltiple**: cuenta cada opción y calcula los porcentajes sobre las personas que respondieron, por lo que pueden sumar más de 100 %.
+- Junta las **preguntas de cuadrícula** en una sola entrada de la lista, como en el formulario. Google Forms exporta cada fila de la cuadrícula como una columna aparte («Enunciado [afirmación]»); la herramienta las reconoce por ese formato y muestra todas las afirmaciones en un mismo gráfico de barras agrupadas, con el porcentaje dentro de cada afirmación. El selector «Afirmación» permite ver una sola, con sus medidas y la comparación entre recintos.
 - Los **valores faltantes no se transforman en ceros**. Las omisiones y las respuestas **«No aplica»** se excluyen de los porcentajes válidos y se informan por separado.
 - Calcula las **medidas de posición y variabilidad** del curso: media, mediana (con su posición (n + 1)/2), moda (incluido cuando no existe o hay dos), rango y desviación estándar.
 - Para variables numéricas arma la **distribución de frecuencias por clases** con el esquema del curso: límites indicados y reales, punto medio, frecuencia absoluta y relativa, y acumuladas «menos de» y «más de».
@@ -61,6 +62,7 @@ Las 40 respuestas sintéticas que usan las pruebas están en `tests/datos/`.
 |---|---|---|---|
 | Opción única | Cualitativa | Texto con pocas categorías repetidas | Barras de mayor a menor frecuencia |
 | Selección múltiple | Cualitativa | Celdas con opciones separadas por «, » que se repiten entre personas | Barras horizontales; % sobre personas |
+| Cuadrícula | Según su escala (por lo general, cualitativa ordinal) | Dos o más columnas con el mismo enunciado y una afirmación entre corchetes | Barras agrupadas: una por afirmación y un color por respuesta, en % dentro de cada afirmación |
 | Escala | Cualitativa ordinal o cuantitativa discreta | Enteros entre 0 y 10, o niveles Nunca → Siempre / Totalmente en desacuerdo → Totalmente de acuerdo | Barras en el orden de la escala, con todos sus niveles |
 | Numérica | Cuantitativa | Números fuera del rango de escala (por ejemplo, edades o promedios) | Barras por clases |
 | Fecha (marca temporal) | Cronológica | Fechas como «2026/10/28 9:01» o «28/10/2026» | Líneas de respuestas por día |
