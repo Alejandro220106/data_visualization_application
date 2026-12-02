@@ -146,7 +146,7 @@ h3 {
   }
 }
 
-/* Encabezado y pie */
+/* Encabezado */
 
 .encabezado {
   background: linear-gradient(135deg, #1e3a8a 0%, var(--color-superficie) 85%);
@@ -174,23 +174,13 @@ h3 {
   font-size: 0.9375rem;
 }
 
-.pie {
-  color: var(--color-secundario);
-  font-size: 0.875rem;
-  padding: 8px 0 32px;
-}
-
-.pie p {
-  margin: 4px 0;
-}
-
 /* Distribución general: sin datos, solo la tarjeta de carga, centrada y amplia */
 
 .espacio {
   display: block;
 }
 
-/* Sin datos, la tarjeta queda centrada en el alto de la ventana y el pie abajo. */
+/* Sin datos, la tarjeta queda centrada en el alto de la ventana. */
 body {
   display: flex;
   flex-direction: column;
@@ -1412,10 +1402,6 @@ option {
   margin: 0 0 var(--espacio);
 }
 
-.bloque-lectura h2 {
-  margin-bottom: 10px;
-}
-
 .medidas:empty {
   display: none;
 }
@@ -1495,18 +1481,7 @@ option {
   font-weight: 400;
 }
 
-/* Lectura y tablas */
-
-.lectura li::marker {
-  color: var(--color-complementario);
-}
-
-.lectura {
-  margin: 0;
-  padding-left: 20px;
-  display: grid;
-  gap: 8px;
-}
+/* Tablas */
 
 .tabla-detalle {
   margin-top: var(--espacio);
@@ -1636,23 +1611,9 @@ th.numero {
     --relleno-tarjeta: 24px;
   }
 
-  /* Medidas y lectura lado a lado: la tarjeta queda baja y sin renglones larguísimos. */
-  .tarjeta--lectura {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 calc(var(--relleno-tarjeta) * 1.5);
-    align-items: start;
-  }
-
-  .tarjeta--lectura > .tabla-detalle,
-  #bloque-medidas[hidden] + .bloque-lectura {
-    grid-column: 1 / -1;
-  }
-
   /* Como mucho tres medidas por fila, para que seis queden en dos filas parejas. */
   .tarjeta--lectura .medidas {
     grid-template-columns: repeat(auto-fit, minmax(max(130px, 30%), 1fr));
-    margin-bottom: 0;
   }
 }
 

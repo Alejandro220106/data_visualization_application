@@ -33,7 +33,6 @@
     contenedorLienzo: document.getElementById("contenedor-lienzo"),
     lienzo: document.getElementById("lienzo"),
     descargar: document.getElementById("descargar"),
-    lectura: document.getElementById("lectura"),
     tabla: document.getElementById("tabla"),
     resumenTabla: document.getElementById("resumen-tabla"),
     bloqueMedidas: document.getElementById("bloque-medidas"),
@@ -629,7 +628,6 @@
       "aria-label",
       `Gráfico (${nombreGrafico.toLowerCase()}): ${columna}. ${frases[0]} La tabla de frecuencias está debajo.`,
     );
-    el.lectura.replaceChildren(...frases.map((frase) => crear("li", frase)));
     el.tabla.replaceChildren(tabla);
   }
 
