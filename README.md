@@ -43,7 +43,7 @@ El documento prevé entregar a los participantes un enlace a la herramienta. Com
 
 El botón «Usar datos del estudio» carga la encuesta real desde `datos/`, así los participantes ven los resultados sin importar un archivo.
 
-Al publicar una nueva versión, cambia el sufijo `?v=20261028` de los archivos en `index.html` (por ejemplo, por la fecha del cambio). Así los navegadores no mezclan archivos viejos guardados en caché con los nuevos.
+Al publicar una nueva versión, cambia el sufijo `?v=20261202` de los archivos en `index.html` (por ejemplo, por la fecha del cambio). Así los navegadores no mezclan archivos viejos guardados en caché con los nuevos.
 
 ## Datos del estudio
 
