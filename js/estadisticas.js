@@ -2,7 +2,7 @@
 (function (raiz) {
   "use strict";
 
-  const { TIPOS, normalizar, separarRespuestas, expandirOpciones, detectarTipo, aNumero, aFecha } =
+  const { TIPOS, normalizar, separarRespuestas, expandirOpciones, detectarSeparador, detectarTipo, aNumero, aFecha } =
     raiz.Graficadora.tipos;
   const { crearClases, indiceDeClase, tabularFrecuencias } = raiz.Graficadora.distribucion;
 
@@ -47,10 +47,11 @@
    * Describe la pregunta con todas sus respuestas: tipo, niveles y clases.
    * Se calcula una sola vez para que filtros y comparaciones usen el mismo criterio.
    */
-  function describirPregunta(valores) {
+  function describirPregunta(valores, pregunta) {
     const { validas } = separarRespuestas(valores);
-    const { tipo, orden } = detectarTipo(validas);
+    const { tipo, orden } = detectarTipo(validas, pregunta);
     const descripcion = { tipo, orden, distribucion: null };
+    if (tipo === TIPOS.MULTIRESPUESTA) descripcion.separador = detectarSeparador(validas);
     if (tipo === TIPOS.NUMERICA) {
       descripcion.distribucion = crearClases(validas.map(aNumero).filter((n) => n !== null));
     }
@@ -157,7 +158,7 @@
       invalidas = respuestas.length - validas.length;
       elementos = validas.map((v) => formatearFecha(aFecha(v)));
     } else if (descripcion.tipo === TIPOS.MULTIRESPUESTA) {
-      elementos = expandirOpciones(validas);
+      elementos = expandirOpciones(validas, descripcion.separador);
     } else if (descripcion.tipo === TIPOS.ESCALA) {
       // Las etiquetas se igualan con los niveles de la escala aunque cambien tildes o mayúsculas.
       const niveles = descripcion.orden;

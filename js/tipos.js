@@ -119,7 +119,7 @@
     return null;
   }
 
-  function esMultirespuesta(validas, unicos) {
+  function esMultirespuesta(validas) {
     const separador = detectarSeparador(validas);
     const conVarias = validas.filter((valor) => String(valor).includes(separador)).length;
     // «;» no aparece en el texto de una opción: basta una celda con varias. La coma pide más evidencia.
@@ -136,8 +136,10 @@
    * Clasifica una pregunta a partir de sus respuestas válidas.
    * Devuelve { tipo, orden } donde «orden» es la lista de niveles de una escala.
    */
-  function detectarTipo(validas) {
+  function detectarTipo(validas, pregunta = "") {
     if (validas.length === 0) return { tipo: TIPOS.TEXTO_LIBRE, orden: null };
+    const indicaVariasOpciones = /\b(?:puedes marcar varias|marca (?:todas las|todos los) que correspondan)\b/;
+    if (indicaVariasOpciones.test(normalizar(pregunta))) return { tipo: TIPOS.MULTIRESPUESTA, orden: null };
     const unicos = [...new Set(validas)];
 
     const numeros = validas.map(aNumero).filter((numero) => numero !== null);
@@ -159,7 +161,7 @@
     const ordinal = buscarEscalaOrdinal(unicos);
     if (ordinal) return { tipo: TIPOS.ESCALA, orden: ordinal };
 
-    if (esMultirespuesta(validas, unicos)) return { tipo: TIPOS.MULTIRESPUESTA, orden: null };
+    if (esMultirespuesta(validas)) return { tipo: TIPOS.MULTIRESPUESTA, orden: null };
 
     if (unicos.length <= MAX_CATEGORIAS) {
       const proporcion = unicos.length / validas.length;

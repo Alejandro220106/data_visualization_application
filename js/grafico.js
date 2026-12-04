@@ -253,10 +253,17 @@
             ctx.textAlign = "left";
             ctx.textBaseline = "middle";
             ctx.fillText(texto, elemento.x + 6 * escala, elemento.y);
+          } else if (tipo === "line") {
+            ctx.textAlign = "center";
+            ctx.textBaseline = "bottom";
+            const mitad = ctx.measureText(texto).width / 2;
+            const margen = 4 * escala + mitad;
+            const x = Math.max(margen, Math.min(elemento.x, chart.width - margen));
+            ctx.fillText(texto, x, elemento.y - 8 * escala);
           } else {
             ctx.textAlign = "center";
             ctx.textBaseline = "bottom";
-            ctx.fillText(texto, elemento.x, elemento.y - (tipo === "line" ? 8 : 4) * escala);
+            ctx.fillText(texto, elemento.x, elemento.y - 4 * escala);
           }
         });
       });

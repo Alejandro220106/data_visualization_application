@@ -6,7 +6,7 @@ Está construida con **HTML, CSS y JavaScript** y usa **Chart.js** como componen
 
 ## Qué hace
 
-- Importa el CSV depurado exportado desde Google Forms / Google Sheets (también se puede arrastrar el archivo).
+- Importa un CSV de Google Forms o Google Sheets (también se puede arrastrar el archivo). Usa el CSV depurado del estudio para reproducir las cifras del informe.
 - Permite seleccionar la variable (pregunta) de interés e indica su tipo y su **serie estadística** (cualitativa, cuantitativa, geográfica o cronológica).
 - Genera **gráficos de barras** de frecuencias, sugeridos automáticamente, y permite cambiar a **5 tipos de gráfico**: barras verticales, barras horizontales, circular, líneas y araña cuando la pregunta los admite.
 - Muestra las **escalas con barras ordenadas** por nivel: 1–5, 0–7 días, Nunca → Siempre y Totalmente en desacuerdo → Totalmente de acuerdo.
@@ -43,7 +43,7 @@ El documento prevé entregar a los participantes un enlace a la herramienta. Com
 
 El botón «Usar datos del estudio» carga la encuesta real desde `datos/`, así los participantes ven los resultados sin importar un archivo.
 
-Al publicar una nueva versión, cambia el sufijo `?v=20261202` de los archivos en `index.html` (por ejemplo, por la fecha del cambio). Así los navegadores no mezclan archivos viejos guardados en caché con los nuevos.
+Al publicar una nueva versión, actualiza los sufijos de versión de los archivos modificados en `index.html` y del CSV integrado en `js/app.js` si cambian sus datos.
 
 ## Datos del estudio
 
@@ -52,7 +52,7 @@ Al publicar una nueva versión, cambia el sufijo `?v=20261202` de los archivos e
 - `Uso académico de IA en EcoCampus y Lourdes — ITI-624.csv`: encuesta inicial (54 respuestas).
 - `Evaluación de la herramienta graficadora — ITI-624.csv`: evaluación de la herramienta (50 respuestas).
 
-La pregunta de la carrera era de respuesta abierta y cada persona la escribió a su manera (por ejemplo, «ITI», «Iti» o «Ingeniería en tecnologías de la información»). Para poder graficarla, sus respuestas se unificaron en las cuatro carreras, sin cambiar ninguna otra celda:
+La pregunta de la carrera era de respuesta abierta y cada persona la escribió a su manera (por ejemplo, «ITI», «Iti» o «Ingeniería en tecnologías de la información»). Para poder graficarla, se unificaron las respuestas en cuatro carreras:
 
 | Carrera | Respuestas originales que agrupa | Personas |
 |---|---|---|
@@ -61,7 +61,9 @@ La pregunta de la carrera era de respuesta abierta y cada persona la escribió a
 | Ingeniería en Gestión Ambiental (IGA) | «IGA», «IGA, llevo 3 cursos» y las variantes de «Ingeniería en gestión ambiental» | 12 |
 | Inglés como Lengua Extranjera (ILE) | «ILE» y las variantes de «Inglés como lengua extranjera» | 10 |
 
-La descarga de Google Forms separa las casillas con «;» y numera la escala de acuerdo («4 De acuerdo»); la app reconoce ambos formatos y también el de la hoja de cálculo. «No pude evaluarlo» se excluye igual que «No aplica».
+En el CSV depurado se excluyó la respuesta que no cumplía el filtro inicial, se registraron cero días de uso semanal para las tres personas que declararon no haber usado IA en los últimos 30 días y se agregó el promedio de los tres ítems de dependencia para las 51 personas que completaron la escala. La importación de otros CSV conserva los valores que contiene cada archivo.
+
+La app reconoce las casillas separadas con punto y coma o con coma en las exportaciones de los formularios del estudio. Si el encabezado indica «Marca todas las que correspondan» o «Puedes marcar varias», conserva esa clasificación aunque pocas personas hayan marcado varias opciones. Admite la escala de acuerdo numerada («4 De acuerdo») y excluye «No pude evaluarlo» igual que «No aplica».
 
 Las 40 respuestas sintéticas que usan las pruebas están en `tests/datos/`.
 
@@ -70,7 +72,7 @@ Las 40 respuestas sintéticas que usan las pruebas están en `tests/datos/`.
 | Tipo | Serie estadística | Cómo se detecta | Gráfico sugerido |
 |---|---|---|---|
 | Opción única | Cualitativa | Texto con pocas categorías repetidas | Barras de mayor a menor frecuencia |
-| Selección múltiple | Cualitativa | Celdas con opciones separadas por «, » que se repiten entre personas | Barras horizontales; % sobre personas |
+| Selección múltiple | Cualitativa | Instrucciones de selección múltiple en el encabezado u opciones repetidas separadas por punto y coma o coma | Barras horizontales; % sobre personas |
 | Cuadrícula | Según su escala (por lo general, cualitativa ordinal) | Dos o más columnas con el mismo enunciado y una afirmación entre corchetes | Barras agrupadas: una por afirmación y un color por respuesta, en % dentro de cada afirmación |
 | Escala | Cualitativa ordinal o cuantitativa discreta | Enteros entre 0 y 10, o niveles Nunca → Siempre / Totalmente en desacuerdo → Totalmente de acuerdo | Barras en el orden de la escala, con todos sus niveles |
 | Numérica | Cuantitativa | Números fuera del rango de escala (por ejemplo, edades o promedios) | Barras por clases |
@@ -79,7 +81,7 @@ Las 40 respuestas sintéticas que usan las pruebas están en `tests/datos/`.
 | Respuesta abierta | — | Casi todas las respuestas distintas | No se grafica |
 | Respuesta única | — | Todas las personas respondieron lo mismo (por ejemplo, el consentimiento) | No se ofrece en la lista |
 
-El promedio exploratorio de los tres ítems de dependencia (sección 1.5 del documento) se calcula en Google Sheets antes de exportar, solo para quienes respondieron los tres ítems. La herramienta lo grafica como variable numérica, con su distribución por clases.
+El CSV del estudio incluye el promedio exploratorio de los tres ítems de dependencia. La herramienta lo grafica como variable numérica, con su distribución por clases.
 
 ## Tipos de gráfico
 
@@ -109,7 +111,7 @@ La interfaz usa un tema oscuro con contraste verificado (texto ≥ 4,5:1 y serie
 
 El gráfico es el protagonista y la página usa casi todo el ancho de la pantalla. En computadora (desde 1100 px de ancho), los datos, la pregunta y el recinto quedan en un panel lateral fijo y el gráfico ocupa el resto: su tarjeta llena el alto de la ventana y sus letras y barras crecen con el ancho (hasta 1,45 veces). Sobre el gráfico, una barra reúne lo que cambia cómo se ve: «Cantidad | Porcentaje», «Comparar recintos» y «Descargar PNG». Debajo van las medidas y la tabla de frecuencias. Desde 1280 px todo el texto y los controles crecen en proporción. En tableta y teléfono las secciones van una debajo de otra.
 
-Los textos de ayuda se redujeron al mínimo: el tipo de pregunta y su serie estadística se muestran como etiquetas (el detalle aparece al pasar el cursor), y el motivo de cada tipo de gráfico deshabilitado aparece al pasar el puntero sobre él. Las preguntas abiertas simplemente no aparecen en la lista. Las tarjetas entran con una animación breve, que se desactiva si el sistema pide reducir el movimiento. El PNG descargado no cambia: se dibuja siempre a 1000 px.
+Los textos de ayuda se redujeron al mínimo: el tipo de pregunta y su serie estadística se muestran como etiquetas (el detalle aparece al pasar el cursor), y el motivo de cada tipo de gráfico deshabilitado aparece al pasar el puntero sobre él. Las preguntas abiertas simplemente no aparecen en la lista. Las tarjetas entran con una animación breve, que se desactiva si el sistema pide reducir el movimiento. El PNG se exporta siempre a 2000 px de ancho.
 
 ### Pantalla de inicio
 

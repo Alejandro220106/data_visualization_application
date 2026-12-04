@@ -149,7 +149,7 @@
   async function cargarEjemplo() {
     let texto;
     try {
-      const respuesta = await fetch(DATOS_EJEMPLO);
+      const respuesta = await fetch(`${DATOS_EJEMPLO}?v=20261204`);
       if (!respuesta.ok) throw new Error(`HTTP ${respuesta.status}`);
       texto = await respuesta.text();
     } catch {
@@ -173,7 +173,7 @@
     const { columnas, filas, avisos } = leerCSV(texto);
     const preguntas = columnas.map((columna) => ({
       columna,
-      descripcion: E.describirPregunta(filas.map((fila) => fila[columna])),
+      descripcion: E.describirPregunta(filas.map((fila) => fila[columna]), columna),
     }));
     // No se ofrecen las respuestas abiertas ni las preguntas en que todas las personas respondieron
     // lo mismo (por ejemplo, la de consentimiento y requisitos): su gráfico sería una sola barra.

@@ -51,6 +51,19 @@ test("selección múltiple: porcentaje sobre personas, puede sumar más de 100 %
   assert.ok(suma > 100);
 });
 
+test("reconoce casillas por el encabezado aunque pocas respuestas lleven coma", () => {
+  const respuestas = ["Ninguna", "Ninguna", "Ninguna", "Ninguna", "Filtros", "Filtros, Etiquetas"];
+  const descripcion = describirPregunta(respuestas, "¿Qué dificultades encontraste? Marca todas las que correspondan.");
+  assert.equal(descripcion.tipo, TIPOS.MULTIRESPUESTA);
+  assert.equal(resumir(respuestas, descripcion).frecuencias.find((f) => f.categoria === "Filtros").cantidad, 2);
+});
+
+test("un filtro conserva el separador de casillas detectado para la pregunta completa", () => {
+  const respuesta = "Sí, con ayuda";
+  const descripcion = describirPregunta([`${respuesta};Etiquetas`, respuesta], "Puedes marcar varias");
+  assert.deepEqual(resumir([respuesta], descripcion).frecuencias.map((f) => f.categoria), [respuesta]);
+});
+
 test("medidas descriptivas de una escala numérica", () => {
   const { descriptivas } = analizar(["1", "2", "4", "5"]);
   assert.equal(descriptivas.media, 3);
