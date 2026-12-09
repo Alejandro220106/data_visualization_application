@@ -1523,6 +1523,29 @@ option {
   overflow-x: auto;
 }
 
+.tabla-semanal {
+  min-width: 45rem;
+}
+
+.tabla-semanal caption {
+  color: var(--color-texto);
+  font-weight: 650;
+}
+
+.tabla-semanal th[scope="colgroup"] {
+  text-align: center;
+}
+
+.tabla-semanal :is(th, td):nth-child(2) {
+  white-space: nowrap;
+}
+
+.frecuencia-nota {
+  margin: 8px 0;
+  color: var(--color-secundario);
+  font-size: 0.875rem;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;

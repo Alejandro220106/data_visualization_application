@@ -37,8 +37,6 @@
     contenedorLienzo: document.getElementById("contenedor-lienzo"),
     lienzo: document.getElementById("lienzo"),
     descargar: document.getElementById("descargar"),
-    tabla: document.getElementById("tabla"),
-    resumenTabla: document.getElementById("resumen-tabla"),
     bloqueMedidas: document.getElementById("bloque-medidas"),
     medidas: document.getElementById("medidas"),
   };
@@ -323,62 +321,6 @@
     return Math.round(Math.max(sugerida, Math.min(ALTURA_MAXIMA, ventana)));
   }
 
-  function celdaNumero(texto) {
-    return crear("td", texto, "numero");
-  }
-
-  function tablaSimple(pregunta, resumen, tipo) {
-    const tabla = crear("table");
-    tabla.append(crear("caption", `Frecuencias de «${pregunta}»`));
-    const encabezado = crear("tr");
-    encabezado.append(crear("th", "Respuesta"), crear("th", "Personas", "numero"), crear("th", "Porcentaje", "numero"));
-    const cuerpo = crear("tbody");
-    for (const f of resumen.frecuencias) {
-      const fila = crear("tr");
-      fila.append(crear("td", f.categoria), celdaNumero(String(f.cantidad)), celdaNumero(E.formatearPorcentaje(f.porcentaje)));
-      cuerpo.append(fila);
-    }
-    const pie = crear("tfoot");
-    const filasPie = [[tipo === TIPOS.MULTIRESPUESTA ? "Personas que respondieron" : "Respuestas válidas", resumen.personas]];
-    if (tipo === TIPOS.MULTIRESPUESTA) filasPie.push(["Opciones marcadas en total", resumen.selecciones]);
-    if (resumen.omitidas) filasPie.push(["Sin respuesta (excluidas)", resumen.omitidas]);
-    if (resumen.noAplica) filasPie.push(["«No aplica» (excluidas)", resumen.noAplica]);
-    if (resumen.invalidas) filasPie.push(["Valores no numéricos (excluidos)", resumen.invalidas]);
-    for (const [etiqueta, valor] of filasPie) {
-      const fila = crear("tr");
-      fila.append(crear("th", etiqueta), celdaNumero(String(valor)), crear("td"));
-      pie.append(fila);
-    }
-    const cabeza = crear("thead");
-    cabeza.append(encabezado);
-    tabla.append(cabeza, cuerpo, pie);
-    return tabla;
-  }
-
-  function tablaComparacion(pregunta, comparacion) {
-    const tabla = crear("table");
-    tabla.append(crear("caption", `Porcentaje dentro de cada recinto para «${pregunta}»`));
-    const encabezado = crear("tr");
-    encabezado.append(crear("th", "Respuesta"));
-    for (const grupo of comparacion.grupos) {
-      encabezado.append(crear("th", `${grupo.nombre} (n = ${grupo.resumen.personas})`, "numero"));
-    }
-    const cuerpo = crear("tbody");
-    comparacion.categorias.forEach((categoria, i) => {
-      const fila = crear("tr");
-      fila.append(crear("td", categoria));
-      for (const grupo of comparacion.grupos) {
-        const f = grupo.resumen.frecuencias[i];
-        fila.append(celdaNumero(`${E.formatearPorcentaje(f.porcentaje)} (${f.cantidad})`));
-      }
-      cuerpo.append(fila);
-    });
-    const cabeza = crear("thead");
-    cabeza.append(encabezado);
-    tabla.append(cabeza, cuerpo);
-    return tabla;
-  }
-
   /** Serie estadística de la pregunta, como se clasifica en el curso (Clase 3). */
   function serieEstadistica(tipo, descripcion, columna) {
     if (columna === estado.columnaGrupo) return "Serie geográfica";
@@ -470,71 +412,6 @@
     const mostrado = G.grafico.resolverGrafico(estado.tipoGrafico, evaluacion, sugerido);
     actualizarSelectorGrafico(evaluacion, sugerido, mostrado);
     return mostrado;
-  }
-
-  /** Tabla de distribución de frecuencias con el esquema del curso (Trabajo académico, clase 4). */
-  function tablaClases(pregunta, resumen) {
-    const { k, amplitud, rango, decimales } = resumen.distribucion;
-    const formato = (valor, extra = 0) =>
-      valor.toLocaleString("es-CR", { maximumFractionDigits: decimales + extra, useGrouping: false });
-    const tabla = crear("table");
-    tabla.append(
-      crear("caption", `Distribución de frecuencias de «${pregunta}»: k = ${k} clases, amplitud = ${formato(amplitud)}, rango = ${formato(rango)}`),
-    );
-    const encabezados = [
-      ["Límites indicados"],
-      ["Límites reales"],
-      ["Punto medio (xi)", "numero"],
-      ["fi", "numero"],
-      ["fr", "numero"],
-      ["F «menos de»", "numero"],
-      ["Fr «menos de»", "numero"],
-      ["F «más de»", "numero"],
-      ["Fr «más de»", "numero"],
-    ];
-    const encabezado = crear("tr");
-    for (const [texto, clase] of encabezados) {
-      const celda = crear("th", texto, clase);
-      celda.scope = "col";
-      encabezado.append(celda);
-    }
-    const cuerpo = crear("tbody");
-    for (const fila of resumen.clases) {
-      const tr = crear("tr");
-      tr.append(
-        crear("td", fila.etiqueta),
-        crear("td", `${formato(fila.limiteRealInferior, 1)}–${formato(fila.limiteRealSuperior, 1)}`),
-        celdaNumero(formato(fila.puntoMedio, 1)),
-        celdaNumero(String(fila.frecuencia)),
-        celdaNumero(E.formatearPorcentaje(fila.relativa * 100)),
-        celdaNumero(String(fila.acumuladaMenos)),
-        celdaNumero(E.formatearPorcentaje(fila.relativaMenos * 100)),
-        celdaNumero(String(fila.acumuladaMas)),
-        celdaNumero(E.formatearPorcentaje(fila.relativaMas * 100)),
-      );
-      cuerpo.append(tr);
-    }
-    const pie = crear("tfoot");
-    const total = crear("tr");
-    const etiquetaTotal = crear("th", "TOTAL");
-    etiquetaTotal.colSpan = 3;
-    total.append(etiquetaTotal, celdaNumero(String(resumen.personas)), celdaNumero("100,0 %"), crear("td"), crear("td"), crear("td"), crear("td"));
-    pie.append(total);
-    for (const [texto, valor] of [
-      ["Sin respuesta (excluidas)", resumen.omitidas],
-      ["Valores no numéricos (excluidos)", resumen.invalidas],
-    ]) {
-      if (!valor) continue;
-      const tr = crear("tr");
-      const etiqueta = crear("th", texto);
-      etiqueta.colSpan = 3;
-      tr.append(etiqueta, celdaNumero(String(valor)), crear("td"), crear("td"), crear("td"), crear("td"), crear("td"));
-      pie.append(tr);
-    }
-    const cabeza = crear("thead");
-    cabeza.append(encabezado);
-    tabla.append(cabeza, cuerpo, pie);
-    return tabla;
   }
 
   function tarjetaMedida(titulo, valor, detalle) {
@@ -639,7 +516,6 @@
     };
     let contexto;
     let frases;
-    let tabla;
     let altura;
     let tipoGrafico;
 
@@ -652,7 +528,6 @@
         comparacion,
         G.grafico.comoLeerGrafico(tipoGrafico, { tipo, comparar: true }),
       );
-      tabla = tablaComparacion(columna, comparacion);
       altura = G.grafico.alturaSugerida(tipoGrafico, comparacion.categorias.length, comparacion.grupos.length, anchoDisponible);
       el.bloqueMedidas.hidden = true;
     } else {
@@ -674,7 +549,6 @@
         estado.grupo || null,
         G.grafico.comoLeerGrafico(tipoGrafico, { tipo, comparar: false, resumen }),
       );
-      tabla = tipo === TIPOS.NUMERICA ? tablaClases(columna, resumen) : tablaSimple(columna, resumen, tipo);
       altura = G.grafico.alturaSugerida(tipoGrafico, categorias.length, 1, anchoDisponible);
       mostrarMedidas(resumen, tipo);
     }
@@ -685,40 +559,11 @@
     const afirmacion = entradaActual().afirmaciones?.find((a) => a.columna === columna)?.afirmacion;
     const archivo = G.descarga.nombreArchivo(afirmacion ?? columna, { grupo: estado.grupo || null, comparar: estado.comparar });
     estado.ultimo = { contexto, nota, archivo };
-    el.resumenTabla.textContent =
-      tipo === TIPOS.NUMERICA && !estado.comparar ? "Ver distribución de frecuencias por clases" : "Ver tabla de frecuencias";
     const nombreGrafico = G.grafico.NOMBRES_GRAFICO[tipoGrafico];
     el.lienzo.setAttribute(
       "aria-label",
-      `Gráfico (${nombreGrafico.toLowerCase()}): ${columna}. ${frases[0]} La tabla de frecuencias está debajo.`,
+      `Gráfico (${nombreGrafico.toLowerCase()}): ${columna} ${frases[0]}`,
     );
-    el.tabla.replaceChildren(tabla);
-  }
-
-  /** Tabla de una cuadrícula: una fila por afirmación y una columna por respuesta. */
-  function tablaCuadricula(enunciado, cuadricula) {
-    const tabla = crear("table");
-    tabla.append(crear("caption", `Porcentaje dentro de cada afirmación para «${enunciado}»`));
-    const excluidas = (r) => r.omitidas + r.noAplica + r.invalidas;
-    const conExcluidas = cuadricula.afirmaciones.some((a) => excluidas(a.resumen) > 0);
-    const encabezado = crear("tr");
-    encabezado.append(crear("th", "Afirmación"));
-    for (const categoria of cuadricula.categorias) encabezado.append(crear("th", categoria, "numero"));
-    encabezado.append(crear("th", "Respuestas válidas", "numero"));
-    if (conExcluidas) encabezado.append(crear("th", "Sin respuesta o «No aplica» (excluidas)", "numero"));
-    const cuerpo = crear("tbody");
-    for (const { afirmacion, resumen } of cuadricula.afirmaciones) {
-      const fila = crear("tr");
-      fila.append(crear("td", afirmacion));
-      for (const f of resumen.frecuencias) fila.append(celdaNumero(`${E.formatearPorcentaje(f.porcentaje)} (${f.cantidad})`));
-      fila.append(celdaNumero(String(resumen.personas)));
-      if (conExcluidas) fila.append(celdaNumero(String(excluidas(resumen))));
-      cuerpo.append(fila);
-    }
-    const cabeza = crear("thead");
-    cabeza.append(encabezado);
-    tabla.append(cabeza, cuerpo);
-    return tabla;
   }
 
   /**
@@ -790,13 +635,11 @@
       nota: `Nota: ${G.grafico.notaCuadricula(tipoGrafico)}`,
       archivo: G.descarga.nombreArchivo(enunciado, { grupo: estado.grupo || null }),
     };
-    el.resumenTabla.textContent = "Ver tabla de frecuencias";
     const nombreGrafico = G.grafico.NOMBRES_GRAFICO[tipoGrafico];
     el.lienzo.setAttribute(
       "aria-label",
-      `Gráfico (${nombreGrafico.toLowerCase()}): ${enunciado}. Muestra ${afirmaciones.length} afirmaciones; el porcentaje se calcula dentro de cada una. La tabla de frecuencias está debajo.`,
+      `Gráfico (${nombreGrafico.toLowerCase()}): ${enunciado}. Muestra ${afirmaciones.length} afirmaciones; el porcentaje se calcula dentro de cada una.`,
     );
-    el.tabla.replaceChildren(tablaCuadricula(enunciado, cuadricula));
   }
 
   /**

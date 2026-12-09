@@ -18,10 +18,10 @@ Está construida con **HTML, CSS y JavaScript** y usa **Chart.js** como componen
 - Junta las **preguntas de cuadrícula** en una sola entrada de la lista, como en el formulario. Google Forms exporta cada fila de la cuadrícula como una columna aparte («Enunciado [afirmación]»); la herramienta las reconoce por ese formato y muestra todas las afirmaciones en un mismo gráfico de barras agrupadas, con el porcentaje dentro de cada afirmación. El selector «Afirmación» permite ver una sola, con sus medidas y la comparación entre recintos.
 - Los **valores faltantes no se transforman en ceros**. Las omisiones y las respuestas **«No aplica»** se excluyen de los porcentajes válidos y se informan por separado.
 - Calcula las **medidas de posición y variabilidad** del curso: media, mediana (con su posición (n + 1)/2), moda (incluido cuando no existe o hay dos), rango y desviación estándar.
-- Para variables numéricas arma la **distribución de frecuencias por clases** con el esquema del curso: límites indicados y reales, punto medio, frecuencia absoluta y relativa, y acumuladas «menos de» y «más de».
+- Agrupa las variables numéricas en clases para graficarlas con el esquema del curso.
 - Grafica la **marca temporal** de Google Forms como serie cronológica (respuestas por día).
 - El campo **Fuente del gráfico** permite citar el origen de los datos. La fuente aparece debajo del gráfico y en el PNG. Si se deja vacío, se usa la referencia al estudio o al CSV cargado. El PNG también incluye una nota sobre el tipo de gráfico elegido.
-- Muestra una tabla de frecuencias como alternativa accesible al gráfico.
+- Muestra una única tabla general de días de uso académico de IA durante los últimos siete días, con los resultados de la encuesta inicial (54 respuestas). Incluye límites, marca de clase, frecuencias y acumulados. La tabla permanece igual al cambiar la pregunta o los filtros del gráfico.
 - Permite **descargar el gráfico** como PNG con **fondo blanco**, a 2000 px de ancho, con su pie de figura, listo para el informe.
 - Advierte si el CSV parece contener identificadores personales (nombre, correo, cédula, etc.).
 

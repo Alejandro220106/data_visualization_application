@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Herramienta graficadora para visualizar el uso y la dependencia académica percibida de la IA generativa en estudiantes de la UTN, Sede Regional de San Carlos." />
     <title>Herramienta graficadora</title>
-    <link rel="stylesheet" href="css/estilos.css?v=20261208" />
+    <link rel="stylesheet" href="css/estilos.css?v=20261208-semanal" />
   </head>
   <body class="con-cortina">
     <!-- Pantalla de inicio: una cortina de garaje que se alza al pulsar la flecha (js/inicio.js). -->
@@ -138,14 +138,104 @@
         </figure>
       </section>
 
-      <section class="tarjeta tarjeta--lectura" id="seccion-lectura" aria-labelledby="titulo-lectura" hidden>
+      <section class="tarjeta tarjeta--lectura" id="seccion-lectura" aria-label="Medidas y frecuencia semanal" hidden>
         <div id="bloque-medidas">
           <h2 id="titulo-medidas">Medidas de posición y variabilidad</h2>
           <dl class="medidas" id="medidas" aria-labelledby="titulo-medidas"></dl>
         </div>
-        <details class="tabla-detalle">
-          <summary id="resumen-tabla">Ver tabla de frecuencias</summary>
-          <div class="tabla-desplazable" id="tabla"></div>
+        <details class="tabla-detalle" open>
+          <summary>Tabla general de frecuencia semanal</summary>
+          <p class="frecuencia-nota" id="frecuencia-base">
+            Encuesta inicial ITI-624. Incluye las 54 respuestas de EcoCampus y Lourdes, agrupadas en intervalos de dos días.
+          </p>
+          <div class="tabla-desplazable" role="region" aria-labelledby="titulo-frecuencia" tabindex="0">
+            <table class="tabla-semanal" aria-describedby="frecuencia-base">
+              <caption id="titulo-frecuencia">Días de uso académico de IA en los últimos siete días</caption>
+              <colgroup span="3"></colgroup>
+              <colgroup span="2"></colgroup>
+              <colgroup span="2"></colgroup>
+              <colgroup span="2"></colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" rowspan="2">Límites indicados</th>
+                  <th scope="col" rowspan="2">Límites reales</th>
+                  <th scope="col" rowspan="2">Marca de clase</th>
+                  <th scope="colgroup" colspan="2">Frecuencia</th>
+                  <th scope="colgroup" colspan="2">Acum. «menos de»</th>
+                  <th scope="colgroup" colspan="2">Acum. «más de»</th>
+                </tr>
+                <tr>
+                  <th scope="col" class="numero">Absoluta</th>
+                  <th scope="col" class="numero">Relativa</th>
+                  <th scope="col" class="numero">Absoluta</th>
+                  <th scope="col" class="numero">Relativa</th>
+                  <th scope="col" class="numero">Absoluta</th>
+                  <th scope="col" class="numero">Relativa</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">0–1</th>
+                  <td>−0,5 a 1,5</td>
+                  <td class="numero">0,5</td>
+                  <td class="numero">8</td>
+                  <td class="numero">14,8 %</td>
+                  <td class="numero">8</td>
+                  <td class="numero">14,8 %</td>
+                  <td class="numero">54</td>
+                  <td class="numero">100,0 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">2–3</th>
+                  <td>1,5 a 3,5</td>
+                  <td class="numero">2,5</td>
+                  <td class="numero">19</td>
+                  <td class="numero">35,2 %</td>
+                  <td class="numero">27</td>
+                  <td class="numero">50,0 %</td>
+                  <td class="numero">46</td>
+                  <td class="numero">85,2 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">4–5</th>
+                  <td>3,5 a 5,5</td>
+                  <td class="numero">4,5</td>
+                  <td class="numero">15</td>
+                  <td class="numero">27,8 %</td>
+                  <td class="numero">42</td>
+                  <td class="numero">77,8 %</td>
+                  <td class="numero">27</td>
+                  <td class="numero">50,0 %</td>
+                </tr>
+                <tr>
+                  <th scope="row">6–7</th>
+                  <td>5,5 a 7,5</td>
+                  <td class="numero">6,5</td>
+                  <td class="numero">12</td>
+                  <td class="numero">22,2 %</td>
+                  <td class="numero">54</td>
+                  <td class="numero">100,0 %</td>
+                  <td class="numero">12</td>
+                  <td class="numero">22,2 %</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th scope="row" colspan="3">Total</th>
+                  <td class="numero">54</td>
+                  <td class="numero">100 %</td>
+                  <td colspan="4"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <p class="frecuencia-nota">
+            La frecuencia absoluta cuenta estudiantes y la relativa indica qué porcentaje representan.
+            «Menos de» acumula desde el primer intervalo hasta el de la fila y «más de» acumula desde el de la fila hasta el último.
+          </p>
+          <p class="frecuencia-nota">
+            Por ejemplo, en la fila de 2–3 días, el acumulado «menos de» muestra que <strong>27 de 54 estudiantes (50 %)</strong> usaron IA tres días o menos.
+          </p>
         </details>
       </section>
       </div>
@@ -163,6 +253,6 @@
     <script src="js/graficos/lineas.js?v=20261202"></script>
     <script src="js/descarga.js?v=20261208"></script>
     <script src="js/privacidad.js?v=20261202"></script>
-    <script src="js/app.js?v=20261208"></script>
+    <script src="js/app.js?v=20261208-semanal"></script>
   </body>
 </html>
