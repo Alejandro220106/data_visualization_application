@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Herramienta graficadora para visualizar el uso y la dependencia académica percibida de la IA generativa en estudiantes de la UTN, Sede Regional de San Carlos." />
     <title>Herramienta graficadora</title>
-    <link rel="stylesheet" href="css/estilos.css?v=20261202" />
+    <link rel="stylesheet" href="css/estilos.css?v=20261208" />
   </head>
   <body class="con-cortina">
     <!-- Pantalla de inicio: una cortina de garaje que se alza al pulsar la flecha (js/inicio.js). -->
@@ -100,6 +100,12 @@
             <label for="recinto">Recinto</label>
             <select id="recinto"><button type="button" class="select__boton"><selectedcontent></selectedcontent></button></select>
           </div>
+          <div class="campo campo--ancho">
+            <label for="fuente-grafico">Fuente del gráfico</label>
+            <input type="text" id="fuente-grafico" class="fuente-grafico" maxlength="500"
+              placeholder="Ej. INEC, Encuesta Continua de Empleo, 2021" aria-describedby="ayuda-fuente" />
+            <p class="ayuda" id="ayuda-fuente">Opcional. Si lo dejas vacío, se usa la fuente automática.</p>
+          </div>
         </div>
       </section>
       </div>
@@ -126,8 +132,9 @@
         </div>
         <figure class="figura">
           <div class="lienzo" id="contenedor-lienzo">
-            <canvas id="lienzo" role="img"></canvas>
+            <canvas id="lienzo" role="img" aria-describedby="pie-fuente"></canvas>
           </div>
+          <figcaption class="figura__fuente" id="pie-fuente"></figcaption>
         </figure>
       </section>
 
@@ -154,8 +161,8 @@
     <script src="js/lectura.js?v=20261202"></script>
     <script src="js/grafico.js?v=20261204"></script>
     <script src="js/graficos/lineas.js?v=20261202"></script>
-    <script src="js/descarga.js?v=20261202"></script>
+    <script src="js/descarga.js?v=20261208"></script>
     <script src="js/privacidad.js?v=20261202"></script>
-    <script src="js/app.js?v=20261204"></script>
+    <script src="js/app.js?v=20261208"></script>
   </body>
 </html>

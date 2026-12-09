@@ -32,6 +32,8 @@
     campoComparar: document.getElementById("campo-comparar"),
     comparar: document.getElementById("comparar"),
     modos: document.querySelectorAll('input[name="modo"]'),
+    fuente: document.getElementById("fuente-grafico"),
+    pieFuente: document.getElementById("pie-fuente"),
     contenedorLienzo: document.getElementById("contenedor-lienzo"),
     lienzo: document.getElementById("lienzo"),
     descargar: document.getElementById("descargar"),
@@ -71,7 +73,7 @@
     modo: MODOS.CANTIDAD,
     // null = automático; si no, el tipo elegido (se recuerda aunque una pregunta no lo admita).
     tipoGrafico: null,
-    fuente: "",
+    fuenteAutomatica: "",
     // Lo último que se dibujó, para volver a dibujarlo en la imagen descargada.
     ultimo: null,
   };
@@ -106,11 +108,20 @@
 
   function reiniciar() {
     estado.datos = null;
+    estado.fuenteAutomatica = "";
+    estado.ultimo = null;
+    el.fuente.value = "";
+    el.pieFuente.textContent = "";
     if (grafico) grafico.destroy();
     grafico = null;
     el.estadoArchivo.textContent = "";
     for (const seccion of [el.seccionControles, el.seccionGrafico, el.seccionLectura]) seccion.hidden = true;
     document.body.classList.remove("con-datos");
+  }
+
+  function actualizarFuente() {
+    const personalizada = el.fuente.value.trim().replace(/^fuente\s*:\s*/i, "");
+    el.pieFuente.textContent = `Fuente: ${personalizada || estado.fuenteAutomatica}`;
   }
 
   function manejarError(error) {
@@ -198,10 +209,11 @@
     estado.grupo = "";
     estado.comparar = false;
     estado.tipoGrafico = null;
-    const anio = new Date().getFullYear();
-    estado.fuente = ejemplo
-      ? `Fuente: elaboración propia con datos de la encuesta del proyecto ITI-624, UTN San Carlos (${anio}).`
-      : `Fuente: elaboración propia con datos de la encuesta del proyecto (archivo «${nombre}», ${anio}).`;
+    estado.fuenteAutomatica = ejemplo
+      ? "elaboración propia con datos de la encuesta del proyecto ITI-624, UTN San Carlos (2026)."
+      : `datos del archivo «${nombre}».`;
+    el.fuente.value = "";
+    actualizarFuente();
     // Se empieza por la primera pregunta del formulario (la marca temporal queda disponible
     // como serie cronológica, pero no es la primera).
     const primera = estado.entradas.findIndex(
@@ -304,7 +316,7 @@
    */
   function alturaEnPantalla(sugerida) {
     if (window.innerWidth < ANCHO_COMPUTADORA) return sugerida;
-    // La barra de controles no depende del alto del lienzo, así que se mide aparte.
+    // La barra de controles y la fuente no dependen del alto del lienzo.
     const fueraDelLienzo = el.seccionGrafico.offsetHeight - el.contenedorLienzo.offsetHeight;
     const inicio = Math.min(INICIO_MAXIMO_TARJETA, el.seccionGrafico.getBoundingClientRect().top + window.scrollY);
     const ventana = window.innerHeight - inicio - fueraDelLienzo - MARGEN_INFERIOR;
@@ -667,16 +679,12 @@
       mostrarMedidas(resumen, tipo);
     }
 
-    // El pie de figura («Fuente» y «Nota») no se muestra en pantalla: va solo en el PNG descargado.
-    const pie = {
-      fuente: estado.fuente,
-      nota: `Nota: ${G.grafico.notaDelGrafico(tipoGrafico, { tipo, comparar: estado.comparar })}`,
-    };
+    const nota = `Nota: ${G.grafico.notaDelGrafico(tipoGrafico, { tipo, comparar: estado.comparar })}`;
     dibujarEnPantalla(contexto, alturaEnPantalla(altura), escala);
     // En una cuadrícula, el archivo lleva el nombre de la afirmación: el enunciado es igual en todas.
     const afirmacion = entradaActual().afirmaciones?.find((a) => a.columna === columna)?.afirmacion;
     const archivo = G.descarga.nombreArchivo(afirmacion ?? columna, { grupo: estado.grupo || null, comparar: estado.comparar });
-    estado.ultimo = { contexto, pie, archivo };
+    estado.ultimo = { contexto, nota, archivo };
     el.resumenTabla.textContent =
       tipo === TIPOS.NUMERICA && !estado.comparar ? "Ver distribución de frecuencias por clases" : "Ver tabla de frecuencias";
     const nombreGrafico = G.grafico.NOMBRES_GRAFICO[tipoGrafico];
@@ -779,7 +787,7 @@
     dibujarEnPantalla(contexto, alturaEnPantalla(altura), escala);
     estado.ultimo = {
       contexto,
-      pie: { fuente: estado.fuente, nota: `Nota: ${G.grafico.notaCuadricula(tipoGrafico)}` },
+      nota: `Nota: ${G.grafico.notaCuadricula(tipoGrafico)}`,
       archivo: G.descarga.nombreArchivo(enunciado, { grupo: estado.grupo || null }),
     };
     el.resumenTabla.textContent = "Ver tabla de frecuencias";
@@ -797,7 +805,8 @@
    */
   async function descargar() {
     if (!estado.ultimo) return;
-    const { contexto, pie, archivo } = estado.ultimo;
+    const { contexto, nota, archivo } = estado.ultimo;
+    const pie = { fuente: el.pieFuente.textContent, nota };
     const comparar = Boolean(contexto.comparacion);
     const claro = { ...contexto, tema: G.tema.TEMAS.claro, anchoDisponible: ANCHO_EXPORTACION };
     const categorias = comparar ? contexto.comparacion.categorias.length : contexto.resumen.frecuencias.length;
@@ -890,6 +899,7 @@
       }
     });
   }
+  el.fuente.addEventListener("input", actualizarFuente);
   el.descargar.addEventListener("click", descargar);
 
   for (const evento of ["dragenter", "dragover"]) {

@@ -27,13 +27,21 @@
   function partirPorAncho(contexto, texto, anchoMaximo) {
     const lineas = [];
     let actual = "";
-    for (const palabra of String(texto).split(/\s+/)) {
+    for (const palabra of String(texto).trim().split(/\s+/)) {
       const prueba = actual ? `${actual} ${palabra}` : palabra;
-      if (actual && contexto.measureText(prueba).width > anchoMaximo) {
-        lineas.push(actual);
-        actual = palabra;
-      } else {
+      if (contexto.measureText(prueba).width <= anchoMaximo) {
         actual = prueba;
+        continue;
+      }
+      if (actual) lineas.push(actual);
+      actual = "";
+      // Una URL o un nombre largo puede superar todo el ancho disponible.
+      for (const caracter of palabra) {
+        if (actual && contexto.measureText(actual + caracter).width > anchoMaximo) {
+          lineas.push(actual);
+          actual = "";
+        }
+        actual += caracter;
       }
     }
     if (actual) lineas.push(actual);

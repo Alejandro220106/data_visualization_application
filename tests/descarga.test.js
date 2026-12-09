@@ -26,6 +26,16 @@ test("parte el pie de figura según el ancho medido", () => {
   const nota = "Nota: Se usó un gráfico circular para mostrar la proporción de cada respuesta respecto al total.";
   const lineas = partirPorAncho(contextoFalso, nota, 210);
   assert.ok(lineas.length > 1);
-  assert.ok(lineas.every((linea) => linea.length * 7 <= 210 || !linea.includes(" ")));
+  assert.ok(lineas.every((linea) => linea.length * 7 <= 210));
   assert.equal(lineas.join(" "), nota);
+});
+
+test("ajusta una URL larga de la fuente sin perder caracteres", () => {
+  const { partirPorAncho } = globalThis.Graficadora.descarga;
+  const contexto = { measureText: (texto) => ({ width: texto.length * 7 }) };
+  const url = `https://ejemplo.test/${"estadisticas".repeat(10)}`;
+  const lineas = partirPorAncho(contexto, `Fuente: ${url}`, 210);
+  assert.ok(lineas.every((linea) => contexto.measureText(linea).width <= 210));
+  assert.equal(lineas[0], "Fuente:");
+  assert.equal(lineas.slice(1).join(""), url);
 });

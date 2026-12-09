@@ -947,6 +947,22 @@ body.con-datos .carga--arrastrando {
   padding: 0;
 }
 
+.fuente-grafico {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-control);
+  background: var(--color-superficie-2);
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.fuente-grafico::placeholder {
+  color: var(--color-secundario);
+  opacity: 1;
+}
+
 /*
  * Listas desplegables. En todos los navegadores: flecha propia y realce al pasar.
  * Donde se puede personalizar la lista (Chrome, Edge, Brave y Opera recientes), además se abre
@@ -1388,9 +1404,16 @@ option {
   height: 420px;
 }
 
-/* El pie de figura («Fuente» y «Nota») solo va en el PNG descargado (js/descarga.js). */
 .figura {
   margin: 0;
+}
+
+.figura__fuente {
+  margin-top: 12px;
+  color: var(--color-secundario);
+  font-size: 0.875rem;
+  font-style: italic;
+  overflow-wrap: anywhere;
 }
 
 /* Medidas de posición y variabilidad */

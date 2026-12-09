@@ -18,7 +18,7 @@ Está construida con **HTML, CSS y JavaScript** y usa **Chart.js** como componen
 - Calcula las **medidas de posición y variabilidad** del curso: media, mediana (con su posición (n + 1)/2), moda (incluido cuando no existe o hay dos), rango y desviación estándar.
 - Para variables numéricas arma la **distribución de frecuencias por clases** con el esquema del curso: límites indicados y reales, punto medio, frecuencia absoluta y relativa, y acumuladas «menos de» y «más de».
 - Grafica la **marca temporal** de Google Forms como serie cronológica (respuestas por día).
-- El PNG descargado lleva un **pie de figura** con «Fuente» y «Nota: Se usó … porque …» (en pantalla no se muestra, para dejarle el espacio al gráfico).
+- El campo **Fuente del gráfico** permite citar el origen de los datos. La fuente aparece debajo del gráfico y en el PNG. Si se deja vacío, se usa la referencia al estudio o al CSV cargado. El PNG también incluye una nota sobre el tipo de gráfico elegido.
 - Muestra una tabla de frecuencias como alternativa accesible al gráfico.
 - Permite **descargar el gráfico** como PNG con **fondo blanco**, a 2000 px de ancho, con su pie de figura, listo para el informe.
 - Advierte si el CSV parece contener identificadores personales (nombre, correo, cédula, etc.).
