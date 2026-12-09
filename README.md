@@ -1,5 +1,7 @@
 # Herramienta graficadora
 
+**[Abrir la graficadora en línea](https://graficadora-iti-624.vercel.app/)**
+
 Aplicación web de uso académico para visualizar los datos del proyecto **«Uso y dependencia académica percibida de la inteligencia artificial en estudiantes de la UTN, Sede Regional de San Carlos: EcoCampus y Lourdes»** (ITI-624, III cuatrimestre 2026).
 
 Está construida con **HTML, CSS y JavaScript** y usa **Chart.js** como componente de gráficos. Se abre desde un navegador en computadora o teléfono, sin instalar ningún programa. El CSV se procesa únicamente en el navegador: no se envía a ningún servidor. La interfaz usa un **tema oscuro**.
@@ -37,9 +39,9 @@ python -m http.server 8080
 
 Luego abre `http://localhost:8080`.
 
-### Opción 3: enlace público para la prueba con usuarios
+### Opción 3: usar la versión en línea
 
-El documento prevé entregar a los participantes un enlace a la herramienta. Como es un sitio estático, se puede publicar con **GitHub Pages**: *Settings → Pages → Deploy from a branch → main / (root)*. El enlace queda como `https://<usuario>.github.io/data_visualization_application/`.
+Abre la [graficadora en Vercel](https://graficadora-iti-624.vercel.app/) desde un navegador.
 
 El botón «Usar datos del estudio» carga la encuesta real desde `datos/`, así los participantes ven los resultados sin importar un archivo.
 
